@@ -227,6 +227,8 @@ test-e2e/regression/forced-suite.sh --suite all --compare
 
 `MAIR=1` 只能经由构建目录里的 `lit.site.cfg.py` 传进去（`MAIR=1 lit ...` 会被 lit 丢掉）。脚本自己备份、追加那一行 `config.environment["MAIR"] = "1"`，并在跑完后用 trap 恢复原始文件，所以**不需要手工改站点配置，也不会留下修改**。当前的期望值是 ASan 全绿、TSan 只有 8 条已知差异，逐条归类和复现口径见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)；`--compare` 遇到名单之外的新失败会返回 1。
 
+想确认合并后的检查在**运行时**仍然会报错（而且报错类别不变），跑 `test-e2e/regression/detection/run-detection.py`：它把 5 个最小样例分别以 `MAIR` 未设置和 `MAIR=1` 编译并运行，干净模式必须静默、出错模式必须报出同一类问题；`MAIR=1` 下 4 字节字段合并成 12 字节后报告宽度从 4 变成 12 是预期结果。样例、结果与限制见 [`docs/mair-runtime-detection.md`](mair-runtime-detection.md)。
+
 ## 6. 已知坑
 
 1. **必须 `-mllvm -asan-opt=false` 才看得见合并效果。** ASan 自己也会消除冗余检查，两台优化器同时动手时很难分辨是谁干的。所有 `mair-*` 用例都带这个开关，照抄即可。
@@ -242,4 +244,5 @@ test-e2e/regression/forced-suite.sh --suite all --compare
 - `docs/mair-loops.md`：循环层次与循环专用优化
 - `test-e2e/regression/README.md`：能力回归脚本与强制 `MAIR=1` 全库回归脚本的口径
 - `docs/mair-tsan-known-diffs.md`：TSan 全库强制 `MAIR=1` 时的 8 条已知差异
+- `docs/mair-runtime-detection.md`：运行期检测回归（合并后的检查确实还能报错），`test-e2e/regression/detection/run-detection.py`
 - `src/instrumentation/MAIR/PassRegistry.def`：pass 名的唯一来源
