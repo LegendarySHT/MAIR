@@ -180,3 +180,33 @@ Reports are kept as `<suite>-base.json` / `<suite>-mair1.json` (lit `-o`
 format) and `.log` (plain lit output) under `--out`, so a failure can be
 inspected after the run. Both are inside `build*/` by default and are not
 committed.
+
+## Runtime detection regression (`detection/run-detection.py`)
+
+`compare-checks.sh` counts emitted checks; `forced-suite.sh` compares lit
+verdicts. `detection/run-detection.py` runs the programs: every sample is
+compiled twice with the same flags (`MAIR` unset and `MAIR=1`) and then run in
+a clean mode (must stay silent) and a failing mode (must report the expected
+sanitizer class). `MAIR=1` may widen a report from 4 to 12 bytes; it must not
+silence one.
+
+```bash
+# all samples, about 2 seconds
+test-e2e/regression/detection/run-detection.py --build build-llvm22
+
+# classifier only, no compiler needed
+test-e2e/regression/detection/run-detection.py --self-test
+```
+
+| Option | Meaning |
+|---|---|
+| `--build DIR` | Build tree with `xclang`/`xclang++` (default `build-llvm22`). |
+| `--out DIR` | Where binaries and (with `--verbose`, or on failure) stderr files go; default `test-e2e/regression/build/detection`, gitignored. |
+| `--only NAME` | One sample only. |
+| `--extra-flag FLAG` | Repeatable; appended to both compilations. |
+| `--verbose` | Keep every stderr file. |
+
+Exit codes: `0` all runs agree, `1` a run reported something it should not have,
+stayed silent when it should report, exited non-zero cleanly, or exited 0 after
+reporting; `2` no `xclang++` under `--build`. The samples, the measured table
+and the limits are in [`docs/mair-runtime-detection.md`](../../docs/mair-runtime-detection.md).
