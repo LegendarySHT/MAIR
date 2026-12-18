@@ -109,3 +109,74 @@ makes it report the missing store checks and exit 1.
 
 A sample that fails to compile is reported on stderr and skipped; a summary
 line with the sample/row count and the gate result goes to stderr.
+
+## Forced-MAIR whole-suite regression (`forced-suite.sh`)
+
+`compare-checks.sh` compiles the `mair-*` samples and counts checks. The
+question this second script answers is broader:
+
+> With `MAIR=1` forced on for the **whole** ASan and TSan lit suites, which
+> tests change from passing to failing, and are those changes the ones we
+> already accounted for?
+
+It runs each suite twice against the same build tree -- once with `MAIR`
+unset, once with `MAIR=1` in every test's environment -- and diffs the two
+runs test by test. It is a regression gate for the claim in `docs/MAIR.md`
+that ASan stays clean and TSan shows only 8 known differences.
+
+### Usage
+
+```bash
+# Both suites, baseline + MAIR=1, diff against the known list; ~1 minute.
+test-e2e/regression/forced-suite.sh --suite all --compare
+
+# One suite or one build tree.
+test-e2e/regression/forced-suite.sh --suite tsan --jobs 16
+test-e2e/regression/forced-suite.sh --suite asan --build build-llvm22 --lit /usr/lib/llvm-22/bin/lit
+```
+
+| Option | Meaning |
+|---|---|
+| `--suite asan\|tsan\|all` | Which lit suite(s) to run. Default `all`. |
+| `--out DIR` | Where the per-tier JSON reports and `.log` files go. Default `<build>/forced-mair`, which `build*/` already gitignores. |
+| `--build DIR` | Build tree providing `xclang++` and the suites. Default `build-llvm22`, then `build`; `MAIR_BUILD` is the environment equivalent. |
+| `--jobs N` | lit parallelism (default `nproc`). |
+| `--lit PATH` | lit binary to use. Default: the in-tree `llvm-lit`, then `/usr/lib/llvm-22/bin/lit`, then `lit` on `PATH`. |
+| `--compare` | Gate: exit 1 if MAIR=1 produces a new failure that is not on the known list. |
+
+`MAIR=1` has to be passed through the suite's generated `lit.site.cfg.py`
+(`config.environment["MAIR"] = "1"`): lit rebuilds every test's environment
+from `config.environment`, so `MAIR=1 lit ...` on the command line is dropped
+before the test shell runs. Those site configs are build artifacts, so the
+script snapshots their exact bytes, appends the line only for the `MAIR=1`
+tier, and restores them from an `EXIT`/`INT`/`TERM` trap. The build tree is
+left as it was found. A test whose own `RUN` line does `env -u MAIR` or
+`env MAIR=1` keeps doing so; the added line only changes the inherited
+environment.
+
+### Output and exit codes
+
+stdout gets one summary line per suite plus the new-failure list:
+
+```
+asan: 538 tests  base=PASS:343 UNSUPPORTED:194 XFAIL:1  mair1=PASS:343 UNSUPPORTED:194 XFAIL:1
+tsan: 384 tests  base=PASS:295 UNSUPPORTED:88 XFAIL:1  mair1=FAIL:8 PASS:287 UNSUPPORTED:88 XFAIL:1
+```
+
+A test counts as a MAIR difference only when it fails under `MAIR=1` and
+passed (or did not fail) in the baseline of the **same run**, so a test this
+host cannot run does not turn into a false difference. `--compare` prints
+`matches the known list` per suite when nothing unexpected is left. The known
+differences, with the failure of each one and its cause, are listed in
+[`docs/mair-tsan-known-diffs.md`](../../docs/mair-tsan-known-diffs.md).
+
+| Code | Meaning |
+|---|---|
+| `0` | Run finished; with `--compare`, no unexpected failure. |
+| `1` | `--compare` found a failure that is not in the known list. |
+| `2` | Usage error, missing `xclang++`/lit/python3, or a build tree without the suites. |
+
+Reports are kept as `<suite>-base.json` / `<suite>-mair1.json` (lit `-o`
+format) and `.log` (plain lit output) under `--out`, so a failure can be
+inspected after the run. Both are inside `build*/` by default and are not
+committed.

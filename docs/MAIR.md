@@ -197,7 +197,7 @@ define void @f(ptr %p) {
 | 不可归约环直接跳过整个函数 | 不能用 `LoopInfo` 表示的环，构图拒绝、函数走传统插桩，不会中止编译（C2） |
 | TSan 非标准宽度 | 1/2/4/8/16 之外的宽度走 `__tsan_read_range` / `__tsan_write_range`，而不是被静默丢弃（B3） |
 | 合并后的检查只有一个源码位置 | `Instruction` 只装得下一条 `!dbg`。贡献位置只存在于图侧 dump（`[loc 3:10 4:10]`），不进 IR（C5） |
-| 少数并发用例的报告形态与不带 MAIR 时不同 | TSan 全库强制 `MAIR=1` 有 8 条已知差异（合并后一次访问覆盖更大区间，报告的行/列随之变化），不是漏检 |
+| 少数并发用例的报告形态与不带 MAIR 时不同 | TSan 全库强制 `MAIR=1` 有 8 条已知差异，逐条归类见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)：合并后的观测改走 `__tsan_read_range` / `__tsan_write_range`，不再走 memintrinsic 拦截器，报告里的调用栈/列号跟着变；一条信号用例则不再收到信号。都不是漏检 |
 
 ## 5. 测试怎么跑
 
@@ -218,16 +218,14 @@ test-e2e/regression/compare-checks.sh --suite all --out /tmp/checks.tsv --fail-o
 
 看门禁看的是**覆盖字节**而不是调用条数：合并本来就会让调用数合法下降，所以 `--fail-on-missing` 比 `--fail-on-call-count` 更适合当 gate。
 
-想把整个 ASan/TSan 套件都压在 `MAIR=1` 下跑（相当于全库回归），往站点配置追加一行再跑整套；两个套件各来一次：
+想把整个 ASan/TSan 套件都压在 `MAIR=1` 下跑（相当于全库回归），用 `test-e2e/regression/forced-suite.sh`：
 
 ```bash
-for d in asan/X86_64LinuxConfig tsan/X86_64Config; do
-  printf '\nconfig.environment["MAIR"] = "1"\n' >> build-llvm22/test/$d/lit.site.cfg.py
-  lit -s build-llvm22/test/$d
-done
+# 两个套件各跑一遍基线、再各跑一遍 MAIR=1，逐条对比；耗时约 1 分钟
+test-e2e/regression/forced-suite.sh --suite all --compare
 ```
 
-当前的期望值是 ASan 全绿、TSan 只有上面那 8 条已知差异。**跑完记得把这一行删掉**，它是构建产物，不是源码。
+`MAIR=1` 只能经由构建目录里的 `lit.site.cfg.py` 传进去（`MAIR=1 lit ...` 会被 lit 丢掉）。脚本自己备份、追加那一行 `config.environment["MAIR"] = "1"`，并在跑完后用 trap 恢复原始文件，所以**不需要手工改站点配置，也不会留下修改**。当前的期望值是 ASan 全绿、TSan 只有 8 条已知差异，逐条归类和复现口径见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)；`--compare` 遇到名单之外的新失败会返回 1。
 
 ## 6. 已知坑
 
@@ -242,5 +240,6 @@ done
 
 - `docs/dev-MAIR/1-InitMAIRGraph.md`、`2-ConstructMAIRGraph.md`：图模型与构图
 - `docs/mair-loops.md`：循环层次与循环专用优化
-- `test-e2e/regression/README.md`：能力回归脚本的口径
+- `test-e2e/regression/README.md`：能力回归脚本与强制 `MAIR=1` 全库回归脚本的口径
+- `docs/mair-tsan-known-diffs.md`：TSan 全库强制 `MAIR=1` 时的 8 条已知差异
 - `src/instrumentation/MAIR/PassRegistry.def`：pass 名的唯一来源
