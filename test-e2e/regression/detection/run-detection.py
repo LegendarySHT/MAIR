@@ -47,7 +47,7 @@ SAMPLES = [
             ("small-read", ["small-read"], "heap-buffer-overflow"),
         ],
         note="three adjacent 4-byte fields merge into one 12-byte check under "
-             "MAIR=1; the class stays, the reported width grows 4 -> 12",
+        "MAIR=1; the class stays, the reported width grows 4 -> 12",
     ),
     dict(
         name="asan_stack",
@@ -70,7 +70,7 @@ SAMPLES = [
             ("tail", ["tail"], None),
         ],
         note="an 8-aligned int followed by a 4-aligned int; under MAIR the pair "
-             "is one 8-byte read at 4-byte alignment; both modes stay clean",
+        "is one 8-byte read at 4-byte alignment; both modes stay clean",
     ),
     dict(
         name="tsan_plain",
@@ -93,14 +93,16 @@ SAMPLES = [
             ("race", ["race"], "data race"),
         ],
         note="the raced reads go through a merged MAIR range; the race must "
-             "still be reported and the reader side widens 4 -> 8",
+        "still be reported and the reader side widens 4 -> 8",
         # TSan prints one block per racing byte; the reader side shows as
         # "Previous read of size N" or "Read of size N". With MAIR the first
         # shadow granule of the merged read shows 8, a byte outside the check
         # shows 4. Which one comes first depends on the schedule, so width is
         # judged over several runs: base only ever 4, mair1 sees 8 at least
         # once. The plain TSan sample has no width rule.
-        widths=dict(regex=r"(?:Previous r|^  R)ead of size (\d+)", other_ok="4", mair1_seen="8"),
+        widths=dict(
+            regex=r"(?:Previous r|^  R)ead of size (\d+)", other_ok="4", mair1_seen="8"
+        ),
         repeats=4,
     ),
 ]
@@ -160,12 +162,19 @@ def base_env():
 
 
 def compile_sample(sample, build_dir, out_dir, mair):
-    compiler = os.path.join(build_dir, "xclang" if sample["compiler"] == "clang" else "xclang++")
+    compiler = os.path.join(
+        build_dir, "xclang" if sample["compiler"] == "clang" else "xclang++"
+    )
     exe = os.path.join(out_dir, "%s.%s" % (sample["name"], "mair1" if mair else "base"))
     env = base_env()
     if mair:
         env["MAIR"] = "1"
-    cmd = [compiler] + sample["flags"] + list(EXTRA_FLAGS) + [os.path.join(HERE, sample["source"]), "-o", exe]
+    cmd = (
+        [compiler]
+        + sample["flags"]
+        + list(EXTRA_FLAGS)
+        + [os.path.join(HERE, sample["source"]), "-o", exe]
+    )
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
     if proc.returncode != 0 or not os.path.isfile(exe):
         return None, proc.stderr.decode("utf-8", "replace")
@@ -176,8 +185,13 @@ def run(exe, argv_tail, mair):
     env = base_env()
     if mair:
         env["MAIR"] = "1"
-    proc = subprocess.run([exe] + argv_tail, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          env=env, timeout=120)
+    proc = subprocess.run(
+        [exe] + argv_tail,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        timeout=120,
+    )
     out = proc.stdout.decode("utf-8", "replace")
     err = proc.stderr.decode("utf-8", "replace")
     cls, width = report_class(err)
@@ -204,12 +218,48 @@ def judge(expect_class, code, cls):
 def self_test(samples):
     """The classifier itself must fail closed when a report is missing or wrong."""
     cases = [
-        ("clean run that reported", (None, None, 1, "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\nREAD of size 4 at 0x1\n"), True),
+        (
+            "clean run that reported",
+            (
+                None,
+                None,
+                1,
+                "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\nREAD of size 4 at 0x1\n",
+            ),
+            True,
+        ),
         ("clean run that exited non-zero", (None, None, 2, ""), True),
         ("error with empty stderr", ("heap-buffer-overflow", None, 1, ""), True),
-        ("error with wrong class", ("heap-buffer-overflow", None, 1, "ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1\n"), True),
-        ("error reported but exit 0", ("heap-buffer-overflow", None, 0, "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\n"), True),
-        ("error as expected", ("heap-buffer-overflow", None, 1, "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\n"), False),
+        (
+            "error with wrong class",
+            (
+                "heap-buffer-overflow",
+                None,
+                1,
+                "ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1\n",
+            ),
+            True,
+        ),
+        (
+            "error reported but exit 0",
+            (
+                "heap-buffer-overflow",
+                None,
+                0,
+                "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\n",
+            ),
+            True,
+        ),
+        (
+            "error as expected",
+            (
+                "heap-buffer-overflow",
+                None,
+                1,
+                "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\n",
+            ),
+            False,
+        ),
     ]
     bad = 0
     for name, (expect, _, code, err), want in cases:
@@ -222,18 +272,26 @@ def self_test(samples):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--build", default=DEFAULT_BUILD)
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--only", default=None)
     ap.add_argument("--verbose", action="store_true")
-    ap.add_argument("--self-test", action="store_true",
-                    help="only exercise the report classifier on canned outputs")
-    ap.add_argument("--extra-flag", action="append", default=[],
-                    metavar="FLAG",
-                    help="extra compiler flag appended to both builds, e.g. "
-                         "-mllvm -asan-instrument-writes=false for a negative control")
+    ap.add_argument(
+        "--self-test",
+        action="store_true",
+        help="only exercise the report classifier on canned outputs",
+    )
+    ap.add_argument(
+        "--extra-flag",
+        action="append",
+        default=[],
+        metavar="FLAG",
+        help="extra compiler flag appended to both builds, e.g. "
+        "-mllvm -asan-instrument-writes=false for a negative control",
+    )
     args = ap.parse_args(argv)
 
     EXTRA_FLAGS[:] = args.extra_flag
@@ -259,7 +317,10 @@ def main(argv=None):
             exe, err = compile_sample(sample, build_dir, out_dir, mair)
             label = "MAIR=1" if mair else "baseline"
             if exe is None:
-                print("  %-7s FAIL: compile failed\n%s" % (label, "\n".join(err.splitlines()[:12])))
+                print(
+                    "  %-7s FAIL: compile failed\n%s"
+                    % (label, "\n".join(err.splitlines()[:12]))
+                )
                 failures += 1
             exes[mair] = exe
         if None in exes.values():
@@ -275,8 +336,14 @@ def main(argv=None):
                 if sizes:
                     seen.setdefault(mair, []).append(sizes)
                 if args.verbose or problems:
-                    with open(os.path.join(out_dir, "%s.%s.%s.txt" %
-                                           (sample["name"], name, "mair1" if mair else "base")), "w") as fh:
+                    with open(
+                        os.path.join(
+                            out_dir,
+                            "%s.%s.%s.txt"
+                            % (sample["name"], name, "mair1" if mair else "base"),
+                        ),
+                        "w",
+                    ) as fh:
                         fh.write(err)
                 if cls:
                     shown = cls if len(cls) < 90 else cls[:90]
@@ -300,7 +367,9 @@ def main(argv=None):
                     for _ in range(sample["repeats"] - 1):
                         code, out, err, cls, width = run(exes[mair], argv_tail, mair)
                         if cls:
-                            seen.setdefault(mair, []).append(read_widths(err, rule["regex"]))
+                            seen.setdefault(mair, []).append(
+                                read_widths(err, rule["regex"])
+                            )
                 for mair in (False, True):
                     wp = width_problem(rule, mair, seen.get(mair, []))
                     if wp:
