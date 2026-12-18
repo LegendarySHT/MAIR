@@ -75,11 +75,10 @@ Ubuntu 20.04 WSL，`-O1`）：**26 次运行（13 个模式 × 基线 / MAIR=1�
 
 | 项 | 说明 |
 |---|---|
-| TSan 报告宽度 | 表里 TSan 的“宽度”取第一条（写方）4 字节，它本来就不变；合并后的读方宽度只出现在后续帧里，因此不作断言。 |
 | 信号类 TSan 差异 | `tsan_range` 覆盖“合并读仍报竞争”。D6 的 `mair-tsan-known-diffs.md` 第 8 条（`signal_thread_sigctx_race.cpp` 收不到信号）是已知行为差异，不属于本回归的检测语义。 |
 | 只覆盖直接形态 | 5 个样例是手写的最小形状：相邻 4 字节字段、单字段越界、8/4 对齐混合读、普通竞争、合并读竞争。真实程序里的间接别名、条件分支、循环等形状由 `mair-*` lit 用例和五包扫描覆盖。 |
-| 编译期开关 | `--extra-flag` 可给两遍编译追加参数。实测 `-mllvm -asan-instrument-writes=false` 时 `asan_struct/heap-write` 两边都变成“读 4 字节红区”：关闭写插桩后写操作仍会读入值，属于该选项本身的语义，本回归因此只看默认参数的结果；加 `--verbose` 或失败时会把 stderr 留在 `--out`。 |
-| TSan 读方宽度 | `tsan_range/race` 的竞争逐字节报告。读方落在合并区间首粒度时显示 `Previous read of size 8 at`，落在检查区间之外时显示 `4 at`，谁先报告取决于线程调度。脚本把 `race` 重跑 4 次，要求 `MAIR` 未设置时读方只出现 4，`MAIR=1` 时只出现 4 或 8 且至少一次出现 8；回归连续跑 6 次都通过。 |
+| 编译期开关 | `--extra-flag` 可给两遍编译追加参数。实测在脚本外用 `-mllvm -asan-instrument-writes=false` 试编 `asan_struct` 时，`heap-write` 在两边都报“读 4 字节红区”：关闭写插桩后写操作仍会读入值，属于该选项本身的语义，不是 `MAIR` 的回归；本回归因此只用默认参数看结果，`--extra-flag` 只用于试编。加 `--verbose` 或失败时会把 stderr 留在 `--out`。 |
+| TSan 读方宽度 | `tsan_range/race` 的竞争逐字节报告。读方落在合并区间首粒度时显示 `Previous read of size 8 at`，落在检查区间之外时显示 `4 at`，谁先报告取决于线程调度。脚本把 `race` 重跑 4 次，要求 `MAIR` 未设置时读方不出现 8，`MAIR=1` 时读方只出现 4 或 8 且至少一次出现 8；多了或少了一次运行以致上面的条件不成立都会判失败。整份脚本连续跑 6 次都通过；每次 `race` 的额外运行只判读方宽度，不改变上面按 13 个模式计数的 26 次。 |
 | 负对照 | 用一个临时包装编译器做了“`MAIR=1` 时漏检”的反例：包装脚本在 `MAIR=1` 时把 `-asan` / `-tsan` 换成 `-fno-sanitize=all`，基线照常调用真实 `build-llvm22/xclang(++)`。脚本报 `FAILED (8 of 26 runs disagree)` 并退出 1：7 个出错模式的 `mair` 侧全部漏报（`asan_struct` 的 `uaf` / `heap-read` / `heap-write` / `small-read`、`asan_stack/overflow`、`tsan_plain/race`、`tsan_range/race`），其中 `tsan_range/race` 因为没有报告再判一次“读方宽度缺失”，其余 18 次仍为 ok。包装脚本只用于这一次验证，不在仓库里。 |
 | 平台 | 脚本按 Linux x86_64 编写，`--build` 指向带 `xclang`/`xclang++` 的 LLVM 22+ 构建树即可换树。 |
 
