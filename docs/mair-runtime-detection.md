@@ -89,3 +89,7 @@ Ubuntu 20.04 WSL，`-O1`）：**26 次运行（13 个模式 × 基线 / MAIR=1�
 | `test-e2e/regression/compare-checks.sh --fail-on-missing` | 编译后 IR 里检查覆盖的字节不减少 | 只编译，不运行 |
 | `test-e2e/regression/forced-suite.sh --compare` | 整套 ASan/TSan lit 在 `MAIR=1` 下没有新增失败 | 运行 lit |
 | `test-e2e/regression/detection/run-detection.py` | 运行期：出错仍报、干净仍静默、类别一致 | 编译并运行程序 |
+
+其中 `compare-checks.sh --fail-on-missing` 不只在本机手动跑：它已经作为
+`build-test-on-pr.yml` 的 `gate-mair` 步骤接到每个 PR 的 LLVM 22 那一腿
+（紧跟 `check-mair` 之后），每次 PR 都会挡一次“覆盖字节变少”的改动。

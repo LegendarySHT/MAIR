@@ -110,6 +110,27 @@ makes it report the missing store checks and exit 1.
 A sample that fails to compile is reported on stderr and skipped; a summary
 line with the sample/row count and the gate result goes to stderr.
 
+## Gate in CI
+
+The gate runs on every pull request against the LLVM 22 leg of
+`build-test-on-pr.yml` (step `gate-mair`, right after `check-mair`; the
+LLVM 15 leg has no MAIR and skips it):
+
+```bash
+test-e2e/regression/compare-checks.sh --suite all --build build --fail-on-missing
+```
+
+CI builds the tree at `build/`, so `--build build` there is the same tree the
+rest of the job just built. The step takes about a second: every `mair-*`
+sample is compiled twice to IR and the emitted checks are counted, so it
+catches a pass that drops guarded bytes before any benchmark has to be
+rerun. Local expectation for the samples on `mair-trunk` (2026-12-19,
+`build-llvm22`): 23 samples, 31 function rows, 20 ASan + 11 TSan, gate OK,
+zero rows with `guarded_delta < 0`. Eleven rows do have `delta < 0` (call
+counts legitimately drop when MAIR merges three loads into one range check)
+and four have `delta > 0, guarded_delta > 0` (the code covers more bytes
+under MAIR); that is why the gate is on guarded bytes.
+
 ## Forced-MAIR whole-suite regression (`forced-suite.sh`)
 
 `compare-checks.sh` compiles the `mair-*` samples and counts checks. The
