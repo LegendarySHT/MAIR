@@ -126,3 +126,16 @@ jobs:
         run: |
           test-e2e/regression/compare-checks.sh \
             --suite all --build build --fail-on-missing
+
+
+      # The bytes gate counts emitted checks in the IR; it never runs a binary.
+      # run-detection.py closes that gap: five minimal samples are compiled
+      # twice (MAIR unset / MAIR=1) and run in a clean mode (must stay quiet)
+      # and a failing mode (must report the same sanitizer class). About two
+      # seconds, no network. Only the LLVM 22+ backend has MAIR.
+      - name: Gate runtime detection under MAIR
+        id: gate-detection
+        if: always() && matrix.version != '15'
+        timeout-minutes: 10
+        run: |
+          test-e2e/regression/detection/run-detection.py --build build

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="430.0" y="24.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">D4 RE2 end to end: instrumented check sites per sanitizer</text>
+<text x="430.0" y="42.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="middle" font-weight="normal">RUNS=1000, repeats=5, mair-trunk 934f1812; ASan and TSan each three tiers</text>
+<line x1="78.0" y1="356.0" x2="840.0" y2="356.0" stroke="#999" stroke-width="1"/>
+<text x="72.0" y="360.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">0</text>
+<line x1="78.0" y1="300.0" x2="840.0" y2="300.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="304.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">8,000</text>
+<line x1="78.0" y1="244.0" x2="840.0" y2="244.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="248.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">16,000</text>
+<line x1="78.0" y1="188.0" x2="840.0" y2="188.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="192.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">24,000</text>
+<line x1="78.0" y1="132.0" x2="840.0" y2="132.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="136.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">32,000</text>
+<line x1="78.0" y1="76.0" x2="840.0" y2="76.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="80.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">40,000</text>
+<rect x="78.0" y="52" width="12" height="12" fill="#7f8c8d"/>
+<text x="96.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">baseline (MAIR unset)</text>
+<rect x="268.0" y="52" width="12" height="12" fill="#f39c12"/>
+<text x="286.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">MAIR=build (graph only)</text>
+<rect x="458.0" y="52" width="12" height="12" fill="#2ecc71"/>
+<text x="476.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">MAIR=1 (full pipeline)</text>
+<rect x="173.5" y="125.4" width="54.0" height="230.6" fill="#7f8c8d"/>
+<text x="200.5" y="121.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">32,941</text>
+<rect x="241.5" y="115.0" width="54.0" height="241.0" fill="#f39c12"/>
+<text x="268.5" y="111.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">34,432</text>
+<rect x="309.5" y="145.5" width="54.0" height="210.5" fill="#2ecc71"/>
+<text x="336.5" y="141.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">30,077</text>
+<text x="268.5" y="376.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">ASan   (MAIR=1 vs baseline: -8.7%)</text>
+<rect x="554.5" y="100.5" width="54.0" height="255.5" fill="#7f8c8d"/>
+<text x="581.5" y="96.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">36,498</text>
+<rect x="622.5" y="92.4" width="54.0" height="263.6" fill="#f39c12"/>
+<text x="649.5" y="88.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">37,659</text>
+<rect x="690.5" y="138.3" width="54.0" height="217.7" fill="#2ecc71"/>
+<text x="717.5" y="134.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10" fill="#333" text-anchor="middle" font-weight="normal">31,095</text>
+<text x="649.5" y="376.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">TSan   (MAIR=1 vs baseline: -14.8%)</text>
+</svg>

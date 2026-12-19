@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="430.0" y="24.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">D5 five-package sweep (ASan): instrumented check sites</text>
+<text x="430.0" y="42.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="middle" font-weight="normal">mair-trunk 934f1812, repeats=3, exit_status=0; lower is better</text>
+<line x1="78.0" y1="356.0" x2="840.0" y2="356.0" stroke="#999" stroke-width="1"/>
+<text x="72.0" y="360.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">0</text>
+<line x1="78.0" y1="300.0" x2="840.0" y2="300.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="304.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">8,000</text>
+<line x1="78.0" y1="244.0" x2="840.0" y2="244.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="248.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">16,000</text>
+<line x1="78.0" y1="188.0" x2="840.0" y2="188.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="192.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">24,000</text>
+<line x1="78.0" y1="132.0" x2="840.0" y2="132.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="136.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">32,000</text>
+<line x1="78.0" y1="76.0" x2="840.0" y2="76.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="72.0" y="80.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#555" text-anchor="end" font-weight="normal">40,000</text>
+<rect x="78.0" y="52" width="12" height="12" fill="#7f8c8d"/>
+<text x="96.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">baseline (MAIR unset)</text>
+<rect x="268.0" y="52" width="12" height="12" fill="#f39c12"/>
+<text x="286.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">MAIR=build (graph only)</text>
+<rect x="458.0" y="52" width="12" height="12" fill="#2ecc71"/>
+<text x="476.0" y="62.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" fill="#333" text-anchor="start" font-weight="normal">MAIR=1 (full pipeline)</text>
+<rect x="96.2" y="168.2" width="34.6" height="187.8" fill="#7f8c8d"/>
+<text x="113.6" y="165.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">26,825</text>
+<rect x="136.9" y="158.7" width="34.6" height="197.3" fill="#f39c12"/>
+<text x="154.2" y="155.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">28,179</text>
+<rect x="177.5" y="197.6" width="34.6" height="158.4" fill="#2ecc71"/>
+<text x="194.8" y="194.6" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">22,630</text>
+<text x="154.2" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">re2</text>
+<text x="154.2" y="390.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#2e7d32" text-anchor="middle" font-weight="normal">MAIR=1: -15.6%</text>
+<rect x="248.6" y="100.4" width="34.6" height="255.6" fill="#7f8c8d"/>
+<text x="266.0" y="97.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">36,512</text>
+<rect x="289.3" y="91.3" width="34.6" height="264.7" fill="#f39c12"/>
+<text x="306.6" y="88.3" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">37,812</text>
+<rect x="329.9" y="110.4" width="34.6" height="245.6" fill="#2ecc71"/>
+<text x="347.2" y="107.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">35,085</text>
+<text x="306.6" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">sqlite3</text>
+<text x="306.6" y="390.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#2e7d32" text-anchor="middle" font-weight="normal">MAIR=1: -3.9%</text>
+<rect x="401.0" y="327.2" width="34.6" height="28.8" fill="#7f8c8d"/>
+<text x="418.4" y="324.2" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">4,114</text>
+<rect x="441.7" y="322.4" width="34.6" height="33.6" fill="#f39c12"/>
+<text x="459.0" y="319.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">4,806</text>
+<rect x="482.3" y="330.8" width="34.6" height="25.2" fill="#2ecc71"/>
+<text x="499.6" y="327.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">3,602</text>
+<text x="459.0" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">zlib</text>
+<text x="459.0" y="390.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#2e7d32" text-anchor="middle" font-weight="normal">MAIR=1: -12.4%</text>
+<rect x="553.4" y="287.5" width="34.6" height="68.5" fill="#7f8c8d"/>
+<text x="570.8" y="284.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">9,784</text>
+<rect x="594.1" y="281.5" width="34.6" height="74.5" fill="#f39c12"/>
+<text x="611.4" y="278.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">10,645</text>
+<rect x="634.7" y="291.4" width="34.6" height="64.6" fill="#2ecc71"/>
+<text x="652.0" y="288.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">9,235</text>
+<text x="611.4" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">lua</text>
+<text x="611.4" y="390.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#2e7d32" text-anchor="middle" font-weight="normal">MAIR=1: -5.6%</text>
+<rect x="705.8" y="308.4" width="34.6" height="47.6" fill="#7f8c8d"/>
+<text x="723.2" y="305.4" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">6,796</text>
+<rect x="746.5" y="304.7" width="34.6" height="51.3" fill="#f39c12"/>
+<text x="763.8" y="301.7" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">7,334</text>
+<rect x="787.1" y="313.0" width="34.6" height="43.0" fill="#2ecc71"/>
+<text x="804.4" y="310.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="9.5" fill="#333" text-anchor="middle" font-weight="normal">6,146</text>
+<text x="763.8" y="374.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" fill="#222" text-anchor="middle" font-weight="bold">libpng</text>
+<text x="763.8" y="390.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="10.5" fill="#2e7d32" text-anchor="middle" font-weight="normal">MAIR=1: -9.6%</text>
+</svg>

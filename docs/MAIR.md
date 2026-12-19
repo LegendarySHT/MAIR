@@ -246,3 +246,4 @@ test-e2e/regression/forced-suite.sh --suite all --compare
 - `docs/mair-tsan-known-diffs.md`：TSan 全库强制 `MAIR=1` 时的 2 条已知 debug location 差异
 - `docs/mair-runtime-detection.md`：运行期检测回归（合并后的检查确实还能报错），`test-e2e/regression/detection/run-detection.py`
 - `src/instrumentation/MAIR/PassRegistry.def`：pass 名的唯一来源
+- `docs/mair-evaluation.md`：评估与证据汇总（验证矩阵、五包三档表、RE2 端到端表、CI 跑了什么、复现命令），配图在 `docs/figures/`（由 `docs/figures/gen_figures.py` 从 CSV 与日志生成）
