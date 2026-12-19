@@ -9,7 +9,7 @@
 #                   [--jobs N] [--lit PATH] [--compare]
 #
 # Why this exists: docs/MAIR.md says forcing MAIR=1 over the whole TSan suite
-# leaves 8 known report-shape differences and nothing else, and that ASan is
+# leaves 2 known debug-location differences and nothing else, and that ASan is
 # clean. `compare-checks.sh` only looks at the mair-* samples, and
 # check-asan/check-tsan never set MAIR, so nothing checked that claim across
 # the whole suite before.
@@ -31,12 +31,6 @@
 # reported as a MAIR difference.
 #
 # Known differences under MAIR=1 (see docs/mair-tsan-known-diffs.md):
-#   ThreadSanitizer-x86_64 :: TestCases/Linux/double_race.cpp
-#   ThreadSanitizer-x86_64 :: TestCases/inlined_memcpy_race.cpp
-#   ThreadSanitizer-x86_64 :: TestCases/inlined_memcpy_race2.cpp
-#   ThreadSanitizer-x86_64 :: TestCases/memcmp_race.cpp
-#   ThreadSanitizer-x86_64 :: TestCases/memcpy_race.cpp
-#   ThreadSanitizer-x86_64 :: TestCases/signal_thread_sigctx_race.cpp
 #   ThreadSanitizer-x86_64 :: TestCases/simple_stack.c
 #   ThreadSanitizer-x86_64 :: TestCases/simple_stack2.cpp
 #
@@ -221,12 +215,6 @@ compare = sys.argv[2] == "1"
 suites = sys.argv[3:]
 
 KNOWN_TSAN = {
-    "ThreadSanitizer-x86_64 :: TestCases/Linux/double_race.cpp",
-    "ThreadSanitizer-x86_64 :: TestCases/inlined_memcpy_race.cpp",
-    "ThreadSanitizer-x86_64 :: TestCases/inlined_memcpy_race2.cpp",
-    "ThreadSanitizer-x86_64 :: TestCases/memcmp_race.cpp",
-    "ThreadSanitizer-x86_64 :: TestCases/memcpy_race.cpp",
-    "ThreadSanitizer-x86_64 :: TestCases/signal_thread_sigctx_race.cpp",
     "ThreadSanitizer-x86_64 :: TestCases/simple_stack.c",
     "ThreadSanitizer-x86_64 :: TestCases/simple_stack2.cpp",
 }

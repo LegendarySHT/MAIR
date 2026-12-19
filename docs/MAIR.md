@@ -197,7 +197,7 @@ define void @f(ptr %p) {
 | 不可归约环直接跳过整个函数 | 不能用 `LoopInfo` 表示的环，构图拒绝、函数走传统插桩，不会中止编译（C2） |
 | TSan 非标准宽度 | 1/2/4/8/16 之外的宽度走 `__tsan_read_range` / `__tsan_write_range`，而不是被静默丢弃（B3） |
 | 合并后的检查只有一个源码位置 | `Instruction` 只装得下一条 `!dbg`。贡献位置只存在于图侧 dump（`[loc 3:10 4:10]`），不进 IR（C5） |
-| 少数并发用例的报告形态与不带 MAIR 时不同 | TSan 全库强制 `MAIR=1` 有 8 条已知差异，逐条归类见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)：合并后的观测改走 `__tsan_read_range` / `__tsan_write_range`，不再走 memintrinsic 拦截器，报告里的调用栈/列号跟着变；一条信号用例则不再收到信号。都不是漏检 |
+| 少数并发用例的报告形态与不带 MAIR 时不同 | TSan 全库强制 `MAIR=1` 有 2 条已知差异，逐条归类见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)：两条都是合并后 `__tsan_read4` 携带的 debug location 列号变化，不是漏检。原先的 memintrinsic 报告形态差异和信号用例行为差异已通过保留 runtime interceptor 修复 |
 
 ## 5. 测试怎么跑
 
@@ -225,7 +225,7 @@ test-e2e/regression/compare-checks.sh --suite all --out /tmp/checks.tsv --fail-o
 test-e2e/regression/forced-suite.sh --suite all --compare
 ```
 
-`MAIR=1` 只能经由构建目录里的 `lit.site.cfg.py` 传进去（`MAIR=1 lit ...` 会被 lit 丢掉）。脚本自己备份、追加那一行 `config.environment["MAIR"] = "1"`，并在跑完后用 trap 恢复原始文件，所以**不需要手工改站点配置，也不会留下修改**。当前的期望值是 ASan 全绿、TSan 只有 8 条已知差异，逐条归类和复现口径见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)；`--compare` 遇到名单之外的新失败会返回 1。
+`MAIR=1` 只能经由构建目录里的 `lit.site.cfg.py` 传进去（`MAIR=1 lit ...` 会被 lit 丢掉）。脚本自己备份、追加那一行 `config.environment["MAIR"] = "1"`，并在跑完后用 trap 恢复原始文件，所以**不需要手工改站点配置，也不会留下修改**。当前的期望值是 ASan 全绿、TSan 只有 2 条已知 debug location 差异，逐条归类和复现口径见 [`docs/mair-tsan-known-diffs.md`](mair-tsan-known-diffs.md)；`--compare` 遇到名单之外的新失败会返回 1。
 
 想确认合并后的检查在**运行时**仍然会报错（而且报错类别不变），跑 `test-e2e/regression/detection/run-detection.py`：它把 5 个最小样例分别以 `MAIR` 未设置和 `MAIR=1` 编译并运行，干净模式必须静默、出错模式必须报出同一类问题；`MAIR=1` 下 4 字节字段合并成 12 字节后报告宽度从 4 变成 12 是预期结果。样例、结果与限制见 [`docs/mair-runtime-detection.md`](mair-runtime-detection.md)。
 
@@ -243,6 +243,6 @@ test-e2e/regression/forced-suite.sh --suite all --compare
 - `docs/dev-MAIR/1-InitMAIRGraph.md`、`2-ConstructMAIRGraph.md`：图模型与构图
 - `docs/mair-loops.md`：循环层次与循环专用优化
 - `test-e2e/regression/README.md`：能力回归脚本与强制 `MAIR=1` 全库回归脚本的口径
-- `docs/mair-tsan-known-diffs.md`：TSan 全库强制 `MAIR=1` 时的 8 条已知差异
+- `docs/mair-tsan-known-diffs.md`：TSan 全库强制 `MAIR=1` 时的 2 条已知 debug location 差异
 - `docs/mair-runtime-detection.md`：运行期检测回归（合并后的检查确实还能报错），`test-e2e/regression/detection/run-detection.py`
 - `src/instrumentation/MAIR/PassRegistry.def`：pass 名的唯一来源

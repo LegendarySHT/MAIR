@@ -143,7 +143,7 @@ question this second script answers is broader:
 It runs each suite twice against the same build tree -- once with `MAIR`
 unset, once with `MAIR=1` in every test's environment -- and diffs the two
 runs test by test. It is a regression gate for the claim in `docs/MAIR.md`
-that ASan stays clean and TSan shows only 8 known differences.
+that ASan stays clean and TSan shows only 2 known debug-location differences.
 
 ### Usage
 
@@ -181,7 +181,7 @@ stdout gets one summary line per suite plus the new-failure list:
 
 ```
 asan: 538 tests  base=PASS:343 UNSUPPORTED:194 XFAIL:1  mair1=PASS:343 UNSUPPORTED:194 XFAIL:1
-tsan: 384 tests  base=PASS:295 UNSUPPORTED:88 XFAIL:1  mair1=FAIL:8 PASS:287 UNSUPPORTED:88 XFAIL:1
+tsan: 384 tests  base=PASS:295 UNSUPPORTED:88 XFAIL:1  mair1=FAIL:2 PASS:293 UNSUPPORTED:88 XFAIL:1
 ```
 
 A test counts as a MAIR difference only when it fails under `MAIR=1` and

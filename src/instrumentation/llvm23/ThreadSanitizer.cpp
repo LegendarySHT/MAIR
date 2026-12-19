@@ -1305,6 +1305,17 @@ bool XsanThreadSanitizer::sanitizeFunctionViaMAIR(
             (!IsRangeIntrinsic && !Obs.hasConcreteRange()))
           return false;
         if (IsRangeIntrinsic) {
+          // In XSan passes the legacy memintrinsic path (the runtime intercept
+          // call) is on by default, and the wrapper only turns it off when the
+          // corresponding -fsanitize-thread-* option is disabled. Lowering the
+          // observation to an inline __tsan_{read,write}_range would leave the
+          // intrinsic in place while taking the access away from its runtime
+          // interceptor. TSan report shapes for memset/memcpy rely on that
+          // interceptor frame, and so does the select() timeout copy in
+          // signal_thread_sigctx_race.cpp. Keep memintrinsics on the legacy
+          // path whenever that path is enabled.
+          if (ClInstrumentMemIntrinsics)
+            return false;
           Value *Addr = nullptr;
           if (auto *Transfer = dyn_cast<AnyMemTransferInst>(Source))
             Addr = Obs.getKind() == mair::AccessKind::Read
@@ -1464,8 +1475,15 @@ bool XsanThreadSanitizer::sanitizeFunctionViaMAIR(
   /// TSan does not instrument on GlobalVariables and AllocInsts, but it does
   /// instrument on MemIntrinsics. We need to handle MemIntrinsics separately.
   // memcpy, memmove, and memset are emitted above as
-  // __tsan_read_range and __tsan_write_range. Leave the intrinsic in place.
-  (void)MemIntrinCalls;
+  // __tsan_read_range and __tsan_write_range. Leave the intrinsic in place
+  // for the observations MAIR took. An intrinsic whose observation was
+  // refused (volatile, atomic, masked, non-contiguous, ...) is not in
+  // MAIRHandledSources and still needs a check: the legacy path replaces
+  // it with the runtime intercept call.
+  if (ClInstrumentMemIntrinsics && SanitizeFunction)
+    for (auto *Inst : MemIntrinCalls)
+      if (!MAIRHandledSources.contains(Inst))
+        Res |= instrumentMemIntrinsic(Inst);
 
   if (F.hasFnAttribute("sanitize_thread_no_checking_at_run_time")) {
     assert(!F.hasFnAttribute(Attribute::SanitizeThread));

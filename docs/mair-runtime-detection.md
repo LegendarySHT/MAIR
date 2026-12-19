@@ -75,7 +75,7 @@ Ubuntu 20.04 WSL，`-O1`）：**26 次运行（13 个模式 × 基线 / MAIR=1�
 
 | 项 | 说明 |
 |---|---|
-| 信号类 TSan 差异 | `tsan_range` 覆盖“合并读仍报竞争”。D6 的 `mair-tsan-known-diffs.md` 第 8 条（`signal_thread_sigctx_race.cpp` 收不到信号）是已知行为差异，不属于本回归的检测语义。 |
+| 信号类 TSan 差异 | `tsan_range` 覆盖“合并读仍报竞争”。先前 `signal_thread_sigctx_race.cpp` 在 `MAIR=1` 下收不到信号的行为差异已由 T8 修复：默认 XSan pass 保留 memintrinsic runtime interceptor。当前 forced suite 只剩 2 条 debug location 差异 |
 | 只覆盖直接形态 | 5 个样例是手写的最小形状：相邻 4 字节字段、单字段越界、8/4 对齐混合读、普通竞争、合并读竞争。真实程序里的间接别名、条件分支、循环等形状由 `mair-*` lit 用例和五包扫描覆盖。 |
 | 编译期开关 | `--extra-flag` 可给两遍编译追加参数。实测在脚本外用 `-mllvm -asan-instrument-writes=false` 试编 `asan_struct` 时，`heap-write` 在两边都报“读 4 字节红区”：关闭写插桩后写操作仍会读入值，属于该选项本身的语义，不是 `MAIR` 的回归；本回归因此只用默认参数看结果，`--extra-flag` 只用于试编。加 `--verbose` 或失败时会把 stderr 留在 `--out`。 |
 | TSan 读方宽度 | `tsan_range/race` 的竞争逐字节报告。读方落在合并区间首粒度时显示 `Previous read of size 8 at`，落在检查区间之外时显示 `4 at`，谁先报告取决于线程调度。脚本把 `race` 重跑 4 次，要求 `MAIR` 未设置时读方不出现 8，`MAIR=1` 时读方只出现 4 或 8 且至少一次出现 8；多了或少了一次运行以致上面的条件不成立都会判失败。整份脚本连续跑 6 次都通过；每次 `race` 的额外运行只判读方宽度，不改变上面按 13 个模式计数的 26 次。 |
