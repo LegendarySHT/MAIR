@@ -111,3 +111,18 @@ jobs:
         timeout-minutes: 20
         run: |
           cmake --build build --target check-mair
+
+      # MAIR is an optimization: it may merge or hoist checks, so call counts
+      # legitimately drop. What must never drop is the set of bytes those
+      # checks guard. compare-checks.sh compiles every mair-* sample twice
+      # (MAIR unset and MAIR=1) and fails when any function is covered by
+      # fewer guarded bytes under MAIR=1. Only the LLVM 22+ backend has MAIR.
+      # It reads xclang/xclang++ and the mair-* sources from the checkout, so
+      # it runs against the same build/ tree the rest of this job built.
+      - name: Gate guarded bytes under MAIR
+        id: gate-mair
+        if: always() && matrix.version != '15'
+        timeout-minutes: 10
+        run: |
+          test-e2e/regression/compare-checks.sh \
+            --suite all --build build --fail-on-missing
