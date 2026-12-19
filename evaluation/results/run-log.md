@@ -58,3 +58,28 @@ skip figures: matplotlib unavailable (No module named 'matplotlib')
 ```
 
 The CSV is complete without them; `summary_*.png` are not produced on this host.
+
+## Re-run at final main (2026-12-19)
+
+Measured again on mair-trunk at 934f1812 (fix(tsan): keep memintrinsic
+interceptor path under MAIR), the same host and the same commands as above:
+
+    cd evaluation
+    python3 summarize.py --run --results results
+
+The --run mode rebuilds all 15 package/tier binaries from scratch, measures
+each one, and folds results/*.tsv into results/summary.csv at the end.
+All 15 combinations (5 packages x 3 tiers) ran with exit_status=0, repeats=3,
+and no sanitizer report in results/logs/*.run.log.
+
+What changed against the previous numbers (measured 2026-10-31 at 20d059cb):
+
+| column | change |
+|---|---|
+| instrumented_mops | identical for all 15 rows; totals are still 84031 -> 88776 -> 76698 (-8.7% at tier 1, +5.6% at tier build) |
+| text_bytes / binary_bytes | identical for baseline and build tiers; the four opt rows with differences moved by at most 352 bytes of text (re2 -32, lua +16, libpng +64, sqlite3 +352) and at most 3.5 KB of binary (zlib is byte-identical) |
+| max_rss_kb | within 488 KB per package (noise) |
+| runtime_seconds | 0.060-0.110 s instead of 0.037-0.047 s; still dominated by process start-up and noisy (re2 baseline 0.083 vs opt 0.077, sqlite3 baseline 0.060 vs opt 0.107, libpng baseline 0.070 vs opt 0.110). Do not read a speedup out of these numbers |
+| frontend/optimizer/backend/codegen seconds | about 1.3-1.4x higher than the October run on the same code (all six phase sums grew together, roughly 1.29-1.39x); the machine was busier this time. These are wall-clock phase sums, not a comparison between tiers of the same run |
+
+The old table is kept in git history: git show ad4dd7b2:evaluation/results/summary.csv
